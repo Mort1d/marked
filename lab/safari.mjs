@@ -37,7 +37,7 @@ const caps = platform === 'iOS'
   : { browserName: 'Safari' };
 const session = await wd('POST', '/session', { capabilities: { alwaysMatch: caps } });
 const S = `/session/${session.sessionId}`;
-await wd('POST', `${S}/timeouts`, { script: 170000, pageLoad: 60000 });
+await wd('POST', `${S}/timeouts`, { script: 290000, pageLoad: 60000 });
 console.log('browser:', session.capabilities.browserName, session.capabilities.browserVersion, session.capabilities.platformName, session.capabilities['safari:platformVersion'] ?? '');
 
 const results = {};

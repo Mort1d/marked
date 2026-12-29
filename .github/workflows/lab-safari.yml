@@ -12,8 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-latest, platform: macOS }
-          - { os: macos-latest, platform: iOS }
+          - { os: macos-26, platform: macOS }
+          - { os: macos-15, platform: macOS }
+          - { os: macos-26, platform: iOS }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -36,5 +37,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: safari-${{ matrix.platform }}
+          name: safari-${{ matrix.platform }}-${{ matrix.os }}
           path: out/

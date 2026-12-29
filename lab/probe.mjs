@@ -9,7 +9,10 @@ const forms = {
 };
 const out = { userAgent: navigator.userAgent, limits: {}, ms: {} };
 for (const [k, f] of Object.entries(forms)) {
-  const ok = n => { const d = run(n); try { return marked.parse(f(d)).includes('src="data:image/png;base64,' + d + '"'); } catch (e) { return false; } };
+  // the output around the image has to be the same as for a small one
+  const html = n => { const d = run(n); return marked.parse(f(d)).replaceAll(d, 'DATA'); };
+  const small = html(320);
+  const ok = n => { try { return html(n) === small; } catch (e) { return false; } };
   if (ok(2e7)) { out.limits[k] = 'none up to 20000000'; }
   else { let lo = 1000, hi = 2e7; while (hi - lo > 500) { const c = Math.round((lo + hi) / 2); if (ok(c)) lo = c; else hi = c; } out.limits[k] = hi; }
 }
