@@ -35,7 +35,18 @@ const wd = async(method, path, body) => {
 const caps = platform === 'iOS'
   ? { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceType': 'iPhone' }
   : { browserName: 'Safari' };
-const session = await wd('POST', '/session', { capabilities: { alwaysMatch: caps } });
+// The first launch on a fresh machine can take longer than safaridriver waits.
+const start = async tries => {
+  try {
+    return await wd('POST', '/session', { capabilities: { alwaysMatch: caps } });
+  } catch (e) {
+    if (tries === 1) throw e;
+    console.log('Safari did not start, trying again:', e.message.slice(0, 120));
+    await new Promise(r => setTimeout(r, 15000));
+    return start(tries - 1);
+  }
+};
+const session = await start(5);
 const S = `/session/${session.sessionId}`;
 await wd('POST', `${S}/timeouts`, { script: 290000, pageLoad: 60000 });
 console.log('browser:', session.capabilities.browserName, session.capabilities.browserVersion, session.capabilities.platformName, session.capabilities['safari:platformVersion'] ?? '');

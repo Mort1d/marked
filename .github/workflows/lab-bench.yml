@@ -29,7 +29,15 @@ jobs:
           ln -s "$PWD/node_modules" ../base/node_modules
           npm run build:esbuild
           (cd ../base && npm run build:esbuild)
-          for i in 1 2 3 4 5 6 7; do
-            echo "master: $(cd ../base && node test/bench.js ${{ matrix.flag }} 2>&1 | tr '\r' '\n' | grep -E '^marked completed')"
-            echo "change: $(node test/bench.js ${{ matrix.flag }} 2>&1 | tr '\r' '\n' | grep -E '^marked completed')"
+          bench() { (cd "$1" && node test/bench.js ${{ matrix.flag }} 2>&1 | tr '\r' '\n' | grep -E '^marked completed'); }
+          for i in 1 2 3 4 5 6 7 8; do
+            if [ $((i % 2)) = 1 ]; then echo "master: $(bench ../base)"; echo "change: $(bench .)"; else echo "change: $(bench .)"; echo "master: $(bench ../base)"; fi
+          done
+      - name: Marked alone, 30 interleaved rounds
+        run: |
+          mkdir -p built/master built/change
+          cp ../base/lib/marked.esm.js built/master/ && cp lib/marked.esm.js built/change/
+          F=$([ "${{ matrix.flag }}" = "--gfm" ] && echo gfm || echo commonmark)
+          for i in $(seq 30); do
+            for n in $([ $((i % 2)) = 1 ] && echo "master change" || echo "change master"); do echo "ALONE $n $(node lab/benchv.mjs built/$n $F)"; done
           done

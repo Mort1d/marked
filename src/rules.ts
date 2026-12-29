@@ -176,16 +176,10 @@ const _tag = 'address|article|aside|base|basefont|blockquote|body|caption'
 const _htmlInterrupt = edit(' {0,3}(?:</?(?:tag)(?:[ \\t]+|\\n|/?>)|<(?:(?:script|pre|style|textarea)(?:[\\s>]|$)|!--)|<\\?|<![A-Za-z]|<!\\[CDATA\\[)')
   .replace('tag', _tag)
   .getRegex();
-// A group that repeats for every character uses up the backtracking memory of
-// the regex engine on long text, such as an image embedded as a data URI: V8
-// throws and JavaScriptCore finds no match. So the groups in these rules match
-// ordinary characters a run at a time, and a lookahead after the run keeps it
-// from being split in more than one way.
-
 // The underline may end with spaces or tabs (CommonMark §4.3). Internal
 // spaces or tabs still fail to match, and more than three spaces of indent
 // still do not.
-const lheadingCore = /^(?!bull |blockCode|fences|blockquote|heading|html)((?:lineChar|\n(?![ \t]*\n|listInterrupt|fences|blockquote|heading|hr|html))+?)\n {0,3}(=+|-+)[ \t]*(?:\n+|$)/;
+const lheadingCore = /^(?!bull |blockCode|fences|blockquote|heading|html)(lineChar+(?:\n(?![ \t]*\n|listInterrupt|fences|blockquote|heading|hr|html)lineChar+)*?)\n {0,3}(=+|-+)[ \t]*(?:\n+|$)/;
 const createLheading = (core: RegExp, headingInterruptRegex: RegExp, listInterrupt: RegExp = _other.listInterruptsParagraph) => {
   return edit(core)
     .replace(/listInterrupt/g, listInterrupt)
@@ -198,9 +192,9 @@ const createLheading = (core: RegExp, headingInterruptRegex: RegExp, listInterru
     .replace(/html/g, _htmlInterrupt)
     .getRegex();
 };
-const lheading = createLheading(edit(lheadingCore).replace('lineChar', /[^\n]+(?=\n)/).getRegex(), headingInterrupt);
+const lheading = createLheading(edit(lheadingCore).replace(/lineChar/g, /[^\n]/).getRegex(), headingInterrupt);
 // The line after a definition continues its paragraph: indented code cannot start there, a list only if it can interrupt a paragraph
-const lheadingAfterDefCore = /^(?!listInterrupt|fences|blockquote|heading|html)((?:[^\n]+(?=\n)|\n(?![ \t]*\n|listInterrupt|fences|blockquote|heading|hr|html))+?)\n {0,3}(=+|-+)[ \t]*(?:\n+|$)/;
+const lheadingAfterDefCore = /^(?!listInterrupt|fences|blockquote|heading|html)([^\n]+(?:\n(?![ \t]*\n|listInterrupt|fences|blockquote|heading|hr|html)[^\n]+)*?)\n {0,3}(=+|-+)[ \t]*(?:\n+|$)/;
 const lheadingStartBlockerCore = /^(?:bull |blockCode)/;
 const lheadingInterruptCore = /^(?:[ \t]*(?:\n|$)|listInterrupt|fences|blockquote|heading|hr|html)/;
 const lheadingContInterruptCore = /\n(?:[ \t]*\n|listInterrupt|fences|blockquote|heading|hr|html)/;
@@ -212,6 +206,11 @@ export const other = {
 };
 const _paragraph = /^([^\n]+(?:\n(?!hr|heading|lheading|blockquote|fences|list|html|table|[ \t]+\n)[^\n]+)*)/;
 const blockText = /^[^\n]+/;
+// A group that repeats for every character runs out of backtracking memory on
+// long text, such as an image embedded as a data URI: V8 throws, JavaScriptCore
+// finds no match. So the groups here and in the link rules take ordinary
+// characters a run at a time, and the lookahead after a run keeps it from being
+// split in more than one way.
 const _blockLabel = /(?!\s*\])(?:\\[\s\S]|[^\[\]\\\n]+(?![^\[\]\\\n])|\n(?![ \t]*\n))+/;
 // CommonMark allows non-ASCII whitespace in bare reference destinations.
 const def = edit(/^ {0,3}\[(label)\]:[ \t]*(?:\n[ \t]*)?([^<\x00-\x20\x7f][^\x00-\x20\x7f]*|<(?:\\.|[^\n<>\\]+(?![^\n<>\\]))*>)(?:(?:[ \t]+(?:\n[ \t]*)?|[ \t]*\n[ \t]*)(title))?[ \t]*(?:\n+|$)/)
@@ -339,7 +338,7 @@ const blockGfm: Record<BlockKeys, RegExp> = {
  */
 
 const legacyHeadingInterrupt = / {0,3}#{1,6}(?:\s|$)/;
-const legacyLheading = createLheading(edit(lheadingCore).replace('lineChar', /.+(?=\n)/).getRegex(), legacyHeadingInterrupt, /bull /);
+const legacyLheading = createLheading(edit(lheadingCore).replace(/lineChar/g, /./).getRegex(), legacyHeadingInterrupt, /bull /);
 
 const blockPedantic: Record<BlockKeys, RegExp> = {
   ...blockNormal,
