@@ -2,6 +2,7 @@ name: "Lab: embedded images in WebKit"
 on:
   push:
     branches: [lab/embedded-images]
+    paths: ['src/**', 'test/**', '.github/workflows/lab-webkit.yml']
 
 permissions:
   contents: read

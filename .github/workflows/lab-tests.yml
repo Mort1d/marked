@@ -2,6 +2,7 @@ name: "Lab: tests"
 on:
   push:
     branches: [lab/embedded-images]
+    paths: ['src/**', 'test/**', '.github/workflows/lab-tests.yml']
 
 permissions:
   contents: read

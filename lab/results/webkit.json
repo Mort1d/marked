@@ -1,0 +1,71 @@
+{
+  "version": "27.2",
+  "embeddedImageCharacters": 974076,
+  "results": {
+    "18.2.0": {
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+      "limits": {
+        "image": "none up to 20000000",
+        "linkedImage": 426091,
+        "googleDocs": "none up to 20000000"
+      },
+      "ms": {
+        "100000": 248,
+        "250000": 248,
+        "1000000": 251
+      }
+    },
+    "18.2.1": {
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+      "limits": {
+        "image": "none up to 20000000",
+        "linkedImage": 426091,
+        "googleDocs": 393438
+      },
+      "ms": {
+        "100000": 253,
+        "250000": 248,
+        "1000000": 252
+      }
+    },
+    "18.3.0": {
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+      "limits": {
+        "image": 196610,
+        "linkedImage": 196610,
+        "googleDocs": 393438
+      },
+      "ms": {
+        "100000": 376,
+        "250000": 749,
+        "1000000": 764
+      }
+    },
+    "18.4.4": {
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+      "limits": {
+        "image": 196610,
+        "linkedImage": 196610,
+        "googleDocs": 393438
+      },
+      "ms": {
+        "100000": 363,
+        "250000": 731,
+        "1000000": 755
+      }
+    },
+    "fix": {
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+      "limits": {
+        "image": "none up to 20000000",
+        "linkedImage": "none up to 20000000",
+        "googleDocs": "none up to 20000000"
+      },
+      "ms": {
+        "100000": 3,
+        "250000": 6,
+        "1000000": 26
+      }
+    }
+  }
+}

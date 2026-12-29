@@ -2,6 +2,7 @@ name: "Lab: benchmark"
 on:
   push:
     branches: [lab/embedded-images]
+    paths: ['src/**', 'test/**', '.github/workflows/lab-bench.yml']
 
 permissions:
   contents: read

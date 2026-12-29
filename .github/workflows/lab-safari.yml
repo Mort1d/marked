@@ -2,6 +2,7 @@ name: "Lab: embedded images in Safari"
 on:
   push:
     branches: [lab/embedded-images]
+    paths: ['.github/workflows/lab-safari.yml', 'lab/safari.mjs', 'lab/probe.mjs']
 
 permissions:
   contents: read
@@ -12,9 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-26, platform: macOS }
+          - { os: macos-15-intel, platform: macOS }
+          - { os: macos-26-intel, platform: macOS }
           - { os: macos-15, platform: macOS }
-          - { os: macos-26, platform: iOS }
+          - { os: macos-26, platform: macOS }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
