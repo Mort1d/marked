@@ -13,27 +13,39 @@ module.exports = [
     options,
   },
   {
-    // a destination in angle brackets
+    // a link destination in angle brackets
     markdown: `![photo](<${image}>)`,
     html: `<p>${img}</p>\n`,
     options,
   },
   {
-    // link text
-    markdown: `[![photo](${image})](/photo)`,
-    html: `<p><a href="/photo">${img}</a></p>\n`,
-    options,
-  },
-  {
-    // block.def
+    // the destination of a definition
     markdown: `![photo][image]\n\n[image]: <${image}>`,
     html: `<p>${img}</p>\n`,
     options,
   },
   {
-    // block.lheadingAfterDef and inline.blockSkip
+    // block.lheadingAfterDef and the destination in inline.blockSkip
     markdown: `[a]: /b\n![photo](${image})\n*text*`,
     html: `<p>${img}\n<em>text</em></p>\n`,
     options,
+  },
+  {
+    // the label of a definition and the link text in inline.blockSkip
+    markdown: `[${img}](/photo) *text*`,
+    html: `<p><a href="/photo">${img}</a> <em>text</em></p>\n`,
+    options,
+  },
+  {
+    // brackets in the link text, in inline.link and inline.reflinkSearch
+    markdown: `[see [![photo](${image})]](/photo) *text*\n\n[a]: /b`,
+    html: `<p><a href="/photo">see [${img}]</a> <em>text</em></p>\n`,
+    options,
+  },
+  {
+    // the setext heading in block.pedantic.paragraph
+    markdown: `text\n![photo](${image})`,
+    html: `<p>text\n${img}</p>\n`,
+    options: { ...options, pedantic: true },
   },
 ];

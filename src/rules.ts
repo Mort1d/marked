@@ -176,10 +176,16 @@ const _tag = 'address|article|aside|base|basefont|blockquote|body|caption'
 const _htmlInterrupt = edit(' {0,3}(?:</?(?:tag)(?:[ \\t]+|\\n|/?>)|<(?:(?:script|pre|style|textarea)(?:[\\s>]|$)|!--)|<\\?|<![A-Za-z]|<!\\[CDATA\\[)')
   .replace('tag', _tag)
   .getRegex();
+// A group that repeats for every character uses up the backtracking memory of
+// the regex engine on long text, such as an image embedded as a data URI: V8
+// throws and JavaScriptCore finds no match. So the groups in these rules match
+// ordinary characters a run at a time, and a lookahead after the run keeps it
+// from being split in more than one way.
+
 // The underline may end with spaces or tabs (CommonMark §4.3). Internal
 // spaces or tabs still fail to match, and more than three spaces of indent
 // still do not.
-const lheadingCore = /^(?!bull |blockCode|fences|blockquote|heading|html)(lineChar+(?:\n(?![ \t]*\n|listInterrupt|fences|blockquote|heading|hr|html)lineChar+)*?)\n {0,3}(=+|-+)[ \t]*(?:\n+|$)/;
+const lheadingCore = /^(?!bull |blockCode|fences|blockquote|heading|html)((?:lineChar|\n(?![ \t]*\n|listInterrupt|fences|blockquote|heading|hr|html))+?)\n {0,3}(=+|-+)[ \t]*(?:\n+|$)/;
 const createLheading = (core: RegExp, headingInterruptRegex: RegExp, listInterrupt: RegExp = _other.listInterruptsParagraph) => {
   return edit(core)
     .replace(/listInterrupt/g, listInterrupt)
@@ -192,9 +198,9 @@ const createLheading = (core: RegExp, headingInterruptRegex: RegExp, listInterru
     .replace(/html/g, _htmlInterrupt)
     .getRegex();
 };
-const lheading = createLheading(edit(lheadingCore).replace(/lineChar/g, /[^\n]/).getRegex(), headingInterrupt);
+const lheading = createLheading(edit(lheadingCore).replace('lineChar', /[^\n]+(?=\n)/).getRegex(), headingInterrupt);
 // The line after a definition continues its paragraph: indented code cannot start there, a list only if it can interrupt a paragraph
-const lheadingAfterDefCore = /^(?!listInterrupt|fences|blockquote|heading|html)([^\n]+(?:\n(?![ \t]*\n|listInterrupt|fences|blockquote|heading|hr|html)[^\n]+)*?)\n {0,3}(=+|-+)[ \t]*(?:\n+|$)/;
+const lheadingAfterDefCore = /^(?!listInterrupt|fences|blockquote|heading|html)((?:[^\n]+(?=\n)|\n(?![ \t]*\n|listInterrupt|fences|blockquote|heading|hr|html))+?)\n {0,3}(=+|-+)[ \t]*(?:\n+|$)/;
 const lheadingStartBlockerCore = /^(?:bull |blockCode)/;
 const lheadingInterruptCore = /^(?:[ \t]*(?:\n|$)|listInterrupt|fences|blockquote|heading|hr|html)/;
 const lheadingContInterruptCore = /\n(?:[ \t]*\n|listInterrupt|fences|blockquote|heading|hr|html)/;
@@ -206,9 +212,9 @@ export const other = {
 };
 const _paragraph = /^([^\n]+(?:\n(?!hr|heading|lheading|blockquote|fences|list|html|table|[ \t]+\n)[^\n]+)*)/;
 const blockText = /^[^\n]+/;
-const _blockLabel = /(?!\s*\])(?:\\[\s\S]|[^\[\]\\\n]|\n(?![ \t]*\n))+/;
+const _blockLabel = /(?!\s*\])(?:\\[\s\S]|[^\[\]\\\n]+(?![^\[\]\\\n])|\n(?![ \t]*\n))+/;
 // CommonMark allows non-ASCII whitespace in bare reference destinations.
-const def = edit(/^ {0,3}\[(label)\]:[ \t]*(?:\n[ \t]*)?([^<\x00-\x20\x7f][^\x00-\x20\x7f]*|<[^\n<>\\]*(?:\\.[^\n<>\\]*)*>)(?:(?:[ \t]+(?:\n[ \t]*)?|[ \t]*\n[ \t]*)(title))?[ \t]*(?:\n+|$)/)
+const def = edit(/^ {0,3}\[(label)\]:[ \t]*(?:\n[ \t]*)?([^<\x00-\x20\x7f][^\x00-\x20\x7f]*|<(?:\\.|[^\n<>\\]+(?![^\n<>\\]))*>)(?:(?:[ \t]+(?:\n[ \t]*)?|[ \t]*\n[ \t]*)(title))?[ \t]*(?:\n+|$)/)
   .replace('label', _blockLabel)
   // An escaped delimiter is part of the title, so a backslash must consume the
   // next character. An optional closer (`\"?`) lets that character backtrack
@@ -333,7 +339,7 @@ const blockGfm: Record<BlockKeys, RegExp> = {
  */
 
 const legacyHeadingInterrupt = / {0,3}#{1,6}(?:\s|$)/;
-const legacyLheading = createLheading(edit(lheadingCore).replace(/lineChar/g, /./).getRegex(), legacyHeadingInterrupt, /bull /);
+const legacyLheading = createLheading(edit(lheadingCore).replace('lineChar', /.+(?=\n)/).getRegex(), legacyHeadingInterrupt, /bull /);
 
 const blockPedantic: Record<BlockKeys, RegExp> = {
   ...blockNormal,
@@ -393,7 +399,7 @@ const _notPunctuationOrSpaceGfmStrongEm = /(?:[^\s\p{P}\p{S}]|~)/u;
 
 // sequences em should skip over [title](link), `code`, <html>
 const blockSkip = edit(/link|precode-code|html/, 'g')
-  .replace('link', /\[(?:[^\[\]`]|(?<a>`+)[^`]+\k<a>(?!`))*?\]\([^\\\(\)]*(?:(?:\\[\s\S]|\((?:\\[\s\S]|[^\\\(\)])*\))[^\\\(\)]*)*\)/)
+  .replace('link', /\[(?:[^\[\]`]+(?![^\[\]`])|(?<a>`+)[^`]+\k<a>(?!`))*?\]\((?:\\[\s\S]|[^\\\(\)]+(?![^\\\(\)])|\((?:\\[\s\S]|[^\\\(\)]+(?![^\\\(\)]))*\))*\)/)
   .replace('precode-', supportsLookbehind ? '(?<!`)()' : '(^^|[^`])')
   .replace('code', /(?<b>`+)[^`]+\k<b>(?!`)/)
   // A `<` whose next angle bracket is another `<` is matched alone, so
@@ -548,41 +554,34 @@ const _inlineLabelBrackets = /\[(?:\\[\s\S]|[^\[\]\\])*\]/;
 // CommonMark lets the brackets in a link label nest to any depth, which a regex
 // cannot follow, so it stops at a fixed one. Two levels is what the spec suite
 // asks for: a third and a fourth flip no further example.
-const _inlineLabel = edit(/[^\[\]\\`]*(?:(?:\[(?:brackets|\\[\s\S]|[^\[\]\\])*\]|\\[\s\S]|`+(?!`)[^`]*?`+(?!`)|``+(?=\]))[^\[\]\\`]*)*?/)
+const _inlineLabel = edit(/(?:\[(?:brackets|\\[\s\S]|[^\[\]\\]+(?![^\[\]\\]))*\]|\\[\s\S]|`+(?!`)[^`]*?`+(?!`)|``+(?=\])|[^\[\]\\`]+(?![^\[\]\\`]))*?/)
   .replace('brackets', _inlineLabelBrackets)
   .getRegex();
 
 // Bare link destinations allow balanced parentheses (CommonMark asks for at
 // least three levels of nesting) and backslash escapes, but must stop before
 // an unmatched ')' so adjacent links like `[a](b)[a](b)...` don't scan to the
-// end of the paragraph on every link. Ordinary characters are matched a run at
-// a time: a group that repeats for every character uses up the regex engine's
-// backtracking memory on a long destination, such as an embedded image.
-const _bareHrefRun = /[^ \t\n\x00-\x1f\\()]*/;
-const _bareHrefEscape = /\\[^ \t\n\x00-\x1f]|\\(?=[ \t\n])/;
-const _bareHrefParens1 = edit(/\(run(?:(?:escape)run)*\)/)
-  .replace(/run/g, _bareHrefRun)
-  .replace('escape', _bareHrefEscape)
+// end of the paragraph on every link.
+const _bareHrefChar = /\\[^ \t\n\x00-\x1f]|\\(?=[ \t\n])|[^ \t\n\x00-\x1f\\()]+(?![^ \t\n\x00-\x1f\\()])/;
+const _bareHrefParens1 = edit(/\((?:char)*\)/)
+  .replace('char', _bareHrefChar)
   .getRegex();
-const _bareHrefParens2 = edit(/\(run(?:(?:escape|p1)run)*\)/)
-  .replace(/run/g, _bareHrefRun)
-  .replace('escape', _bareHrefEscape)
+const _bareHrefParens2 = edit(/\((?:char|p1)*\)/)
+  .replace('char', _bareHrefChar)
   .replace('p1', _bareHrefParens1)
   .getRegex();
-const _bareHrefParens3 = edit(/\(run(?:(?:escape|p2)run)*\)/)
-  .replace(/run/g, _bareHrefRun)
-  .replace('escape', _bareHrefEscape)
+const _bareHrefParens3 = edit(/\((?:char|p2)*\)/)
+  .replace('char', _bareHrefChar)
   .replace('p2', _bareHrefParens2)
   .getRegex();
-const _bareHref = edit(/(?![<) \t\n])run(?:(?:escape|p3)run)*/)
-  .replace(/run/g, _bareHrefRun)
-  .replace('escape', _bareHrefEscape)
+const _bareHref = edit(/(?!<)(?:char|p3)+/)
+  .replace('char', _bareHrefChar)
   .replace('p3', _bareHrefParens3)
   .getRegex();
 
 const link = edit(/^!?\[(label)\]\([ \t\n]*(href)(?:(?:[ \t]+(?:\n[ \t]*)?|\n[ \t]*)(title))?[ \t\n]*\)/)
   .replace('label', _inlineLabel)
-  .replace('href', edit(/<[^\n<>\\]*(?:\\.[^\n<>\\]*)*>|bareHref|(?=\))/).replace('bareHref', _bareHref).getRegex())
+  .replace('href', edit(/<(?:\\.|[^\n<>\\]+(?![^\n<>\\]))*>|bareHref|(?=\))/).replace('bareHref', _bareHref).getRegex())
   // Same as the definition title: the escaped character is not the closer.
   .replace('title', /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\((?:\\[\s\S]|[^()\\])*\)/)
   .getRegex();
@@ -610,7 +609,7 @@ const nolink = edit(/^!?\[(ref)\](?:\[\])?/)
 // label CommonMark allows: "A link label can have at most 999 characters
 // inside the square brackets."
 const _boundedBlockLabel = /(?!\s*\])(?:\\[\s\S]|[^\[\]\\]){1,999}/;
-const _boundedInlineLabel = edit(/(?:[^\[\]\\`]*(?:\[(?:brackets|\\[\s\S]|[^\[\]\\])*\]|\\[\s\S]|`+(?!`)[^`]*?`+(?!`)|``+(?=\]))){0,999}?[^\[\]\\`]*?/)
+const _boundedInlineLabel = edit(/(?:[^\[\]\\`]*(?:\[(?:brackets|\\[\s\S]|[^\[\]\\]+(?![^\[\]\\]))*\]|\\[\s\S]|`+(?!`)[^`]*?`+(?!`)|``+(?=\]))){0,999}?[^\[\]\\`]*?/)
   .replace('brackets', _inlineLabelBrackets)
   .getRegex();
 
