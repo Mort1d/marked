@@ -31,6 +31,12 @@ module.exports = [
     options,
   },
   {
+    // parentheses in the destination, in inline.blockSkip
+    markdown: `![photo](/resize(${image})) *text*`,
+    html: `<p><img src="/resize(${image})" alt="photo"> <em>text</em></p>\n`,
+    options,
+  },
+  {
     // the label of a definition and the link text in inline.blockSkip
     markdown: `[${img}](/photo) *text*`,
     html: `<p><a href="/photo">${img}</a> <em>text</em></p>\n`,
