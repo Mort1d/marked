@@ -24,9 +24,9 @@
     "18.2.0": {
       "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
       "ms": {
-        "100000": 226,
-        "250000": 270,
-        "1000000": 293
+        "100000": 209,
+        "250000": 234,
+        "1000000": 231
       },
       "limits": {
         "image": "none up to 20000000",
@@ -37,9 +37,9 @@
     "18.2.1": {
       "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
       "ms": {
-        "100000": 268,
-        "250000": 274,
-        "1000000": 321
+        "100000": 171,
+        "250000": 161,
+        "1000000": 167
       },
       "limits": {
         "image": "none up to 20000000",
@@ -50,9 +50,9 @@
     "18.3.0": {
       "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
       "ms": {
-        "100000": 416,
-        "250000": 1059,
-        "1000000": 1627
+        "100000": 309,
+        "250000": 991,
+        "1000000": 1230
       },
       "limits": {
         "image": 196610,
@@ -63,9 +63,9 @@
     "18.4.5": {
       "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
       "ms": {
-        "100000": 460,
-        "250000": 1020,
-        "1000000": 1566
+        "100000": 328,
+        "250000": 845,
+        "1000000": 1126
       },
       "limits": {
         "image": 196610,
@@ -76,9 +76,9 @@
     "fix": {
       "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
       "ms": {
-        "100000": 14,
-        "250000": 53,
-        "1000000": 188
+        "100000": 18,
+        "250000": 41,
+        "1000000": 152
       },
       "limits": {
         "image": "none up to 20000000",
