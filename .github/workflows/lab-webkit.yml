@@ -1,0 +1,33 @@
+name: "Lab: embedded images in WebKit"
+on:
+  push:
+    branches: [lab/embedded-images]
+
+permissions:
+  contents: read
+
+jobs:
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "lts/*"
+      - run: npm ci --allow-remote=all
+      - name: Collect the versions to compare
+        run: |
+          mkdir -p versions pack
+          for v in 18.2.0 18.2.1 18.3.0 18.4.4; do
+            (cd pack && npm pack marked@$v --silent && tar xzf marked-$v.tgz && cp package/lib/marked.umd.js ../versions/$v.js && rm -rf package)
+          done
+          npm run build:esbuild && cp lib/marked.umd.js versions/fix.js
+          ls -la versions
+      - run: npm install --no-save --no-audit --no-fund playwright && npx playwright install --with-deps webkit
+      - run: node lab/webkit.mjs 18.2.0 18.2.1 18.3.0 18.4.4 fix
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: webkit
+          path: out/

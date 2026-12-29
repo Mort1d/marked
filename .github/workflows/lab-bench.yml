@@ -1,0 +1,34 @@
+name: "Lab: benchmark"
+on:
+  push:
+    branches: [lab/embedded-images]
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    strategy:
+      fail-fast: false
+      matrix:
+        flag: ["", "--gfm"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "lts/*"
+      - run: npm ci --allow-remote=all
+      - name: Interleaved rounds, master and this change
+        run: |
+          git worktree add --detach ../base "$(cat lab/BASE)"
+          ln -s "$PWD/node_modules" ../base/node_modules
+          npm run build:esbuild
+          (cd ../base && npm run build:esbuild)
+          for i in 1 2 3 4 5 6 7; do
+            echo "master: $(cd ../base && node test/bench.js ${{ matrix.flag }} 2>&1 | tr '\r' '\n' | grep -E '^marked completed')"
+            echo "change: $(node test/bench.js ${{ matrix.flag }} 2>&1 | tr '\r' '\n' | grep -E '^marked completed')"
+          done

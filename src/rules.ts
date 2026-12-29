@@ -393,7 +393,7 @@ const _notPunctuationOrSpaceGfmStrongEm = /(?:[^\s\p{P}\p{S}]|~)/u;
 
 // sequences em should skip over [title](link), `code`, <html>
 const blockSkip = edit(/link|precode-code|html/, 'g')
-  .replace('link', /\[[^\[\]`]*(?:(?<a>`+)[^`]+\k<a>(?!`)[^\[\]`]*)*?\]\([^\\\(\)]*(?:(?:\\[\s\S]|\((?:\\[\s\S]|[^\\\(\)])*\))[^\\\(\)]*)*\)/)
+  .replace('link', /\[(?:[^\[\]`]|(?<a>`+)[^`]+\k<a>(?!`))*?\]\([^\\\(\)]*(?:(?:\\[\s\S]|\((?:\\[\s\S]|[^\\\(\)])*\))[^\\\(\)]*)*\)/)
   .replace('precode-', supportsLookbehind ? '(?<!`)()' : '(^^|[^`])')
   .replace('code', /(?<b>`+)[^`]+\k<b>(?!`)/)
   // A `<` whose next angle bracket is another `<` is matched alone, so
@@ -548,7 +548,7 @@ const _inlineLabelBrackets = /\[(?:\\[\s\S]|[^\[\]\\])*\]/;
 // CommonMark lets the brackets in a link label nest to any depth, which a regex
 // cannot follow, so it stops at a fixed one. Two levels is what the spec suite
 // asks for: a third and a fourth flip no further example.
-const _inlineLabel = edit(/[^\[\]\\`]*(?:(?:\[(?:brackets|\\[\s\S]|[^\[\]\\])*\]|\\[\s\S]|`+(?!`)[^`]*?`+(?!`)|``+(?=\]))[^\[\]\\`]*)*?/)
+const _inlineLabel = edit(/(?:\[(?:brackets|\\[\s\S]|[^\[\]\\])*\]|\\[\s\S]|`+(?!`)[^`]*?`+(?!`)|``+(?=\])|[^\[\]\\`])*?/)
   .replace('brackets', _inlineLabelBrackets)
   .getRegex();
 
@@ -574,7 +574,7 @@ const _bareHrefParens3 = edit(/\(run(?:(?:escape|p2)run)*\)/)
   .replace('escape', _bareHrefEscape)
   .replace('p2', _bareHrefParens2)
   .getRegex();
-const _bareHref = edit(/(?![< \t\n])run(?:(?:escape|p3)run)*/)
+const _bareHref = edit(/(?![<) \t\n])run(?:(?:escape|p3)run)*/)
   .replace(/run/g, _bareHrefRun)
   .replace('escape', _bareHrefEscape)
   .replace('p3', _bareHrefParens3)

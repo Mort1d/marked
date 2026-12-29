@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { picture } from './picture.mjs';
+import { probe } from './probe.mjs';
 
 const [platform, ...versions] = process.argv.slice(2);
 mkdirSync('out', { recursive: true });
@@ -39,27 +40,6 @@ const S = `/session/${session.sessionId}`;
 await wd('POST', `${S}/timeouts`, { script: 170000, pageLoad: 60000 });
 console.log('browser:', session.capabilities.browserName, session.capabilities.browserVersion, session.capabilities.platformName, session.capabilities['safari:platformVersion'] ?? '');
 
-// runs in the page
-const probe = `
-const done = arguments[arguments.length - 1];
-const run = n => 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB'.repeat(Math.ceil(n / 32)).slice(0, n);
-const forms = {
-  image: d => '# Report\\n\\n![photo](data:image/png;base64,' + d + ')\\n\\nEnd.\\n',
-  linkedImage: d => '[![photo](data:image/png;base64,' + d + ')](https://example.com)\\n\\nEnd.\\n',
-  googleDocs: d => '![][image1]\\n\\nEnd.\\n\\n[image1]: <data:image/png;base64,' + d + '>\\n',
-};
-const out = { userAgent: navigator.userAgent, limits: {}, ms: {} };
-for (const [k, f] of Object.entries(forms)) {
-  const ok = n => { const d = run(n); try { return marked.parse(f(d)).includes('src="data:image/png;base64,' + d + '"'); } catch (e) { return false; } };
-  if (ok(2e7)) { out.limits[k] = 'none up to 20000000'; }
-  else { let lo = 1000, hi = 2e7; while (hi - lo > 500) { const c = Math.round((lo + hi) / 2); if (ok(c)) lo = c; else hi = c; } out.limits[k] = hi; }
-}
-for (const n of [100000, 250000, 1000000]) {
-  const s = forms.image(run(n)); let best = 1e9;
-  for (let i = 0; i < 5; i++) { const t = performance.now(); marked.parse(s); best = Math.min(best, performance.now() - t); }
-  out.ms[n] = Math.round(best * 10) / 10;
-}
-done(out);`;
 const results = {};
 for (const v of versions) {
   await wd('POST', `${S}/url`, { url: `http://localhost:8123/?v=${v}` });
